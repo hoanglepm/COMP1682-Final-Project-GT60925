@@ -1,0 +1,67 @@
+<div class="page-container">
+  <div style="margin-bottom:24px">
+    <h1 class="page-title">Connect GitHub Repositories</h1>
+    <p class="page-subtitle">Add repositories to enable automated security scanning on pull requests</p>
+  </div>
+
+  @if (error)  { <div class="error-banner">{{ error }}</div> }
+  @if (notice) { <div class="notice-banner">{{ notice }}</div> }
+
+  <div class="layout">
+    <!-- Repo list -->
+    <section>
+      <div class="section-label">Connected Repositories ({{ repos.length }})</div>
+
+      @if (loading) {
+        <div class="card empty-state">Loading connected repositories...</div>
+      } @else if (repos.length === 0) {
+        <div class="card empty-state">📁<br>No repositories connected yet.<br><small>Use the form on the right.</small></div>
+      } @else {
+        @for (repo of repos; track repo.id) {
+          <div class="repo-card">
+            <div class="repo-card__header">
+              <div>
+                <div class="repo-card__name">{{ repo.owner }} / {{ repo.name }}
+                  @if (repo.host && repo.host !== 'github.com') {
+                    <span class="repo-card__host">{{ repo.host }}</span>
+                  }
+                </div>
+                <div class="repo-card__url">{{ repo.url }}</div>
+              </div>
+              <div class="repo-card__actions">
+                @if (!repo.webhookConfigured) {
+                  <button class="btn-action" (click)="configure_webhook(repo.id)">Configure Webhook</button>
+                }
+                <button class="btn-action btn-action--danger" (click)="disconnect(repo.id)">Disconnect</button>
+              </div>
+            </div>
+            <div class="repo-card__status">
+              <span class="pill pill--{{ repo.status === 'active' ? 'pass' : 'fail' }}">{{ repo.status }}</span>
+              <span class="repo-card__webhook">Webhook: {{ repo.webhookConfigured ? '✓ Active' : '⚠ Not configured' }}</span>
+            </div>
+          </div>
+        }
+      }
+    </section>
+
+    <!-- Connect form -->
+    <aside class="form-panel">
+      <div class="section-label">Connect a Repository</div>
+      <div class="card">
+        <form [formGroup]="form" (ngSubmit)="connect()">
+          <div class="form-field">
+            <label for="repoUrl">Repository URL</label>
+            <input id="repoUrl" formControlName="repoUrl" placeholder="https://github.com/owner/repo" class="input" />
+          </div>
+          <div class="form-field">
+            <label for="githubToken">GitHub Token</label>
+            <input id="githubToken" formControlName="githubToken" type="password" placeholder="ghp_..." class="input" />
+          </div>
+          <button type="submit" class="btn-action btn-action--primary" style="width:100%;margin-top:8px" [disabled]="form.invalid || connecting">
+            {{ connecting ? 'Connecting...' : 'Connect Repository' }}
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</div>

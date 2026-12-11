@@ -1,0 +1,67 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Security Dashboard</h1>
+      <p class="page-subtitle">Today · {{ today }}</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-action" (click)="go_connect()">+ Connect Repo</button>
+      <button class="btn-action" (click)="go_queue()">Queue Monitor</button>
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="error-banner">{{ error }}</div>
+  }
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card__label">PRs Scanned</div>
+      <div class="stat-card__value">{{ stats.prs_scanned }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">Issues Detected</div>
+      <div class="stat-card__value stat-card__value--warn">{{ stats.issues_detected }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">Pass Rate</div>
+      <div class="stat-card__value stat-card__value--ok">{{ stats.pass_rate }}%</div>
+    </div>
+  </div>
+
+  <!-- Recent Scans -->
+  <div class="section-title">Recent Scans</div>
+
+  @if (loading) {
+    <div class="card empty-state">Loading scans...</div>
+  } @else if (recent_scans.length === 0) {
+    <div class="card empty-state">No scans yet. <button class="btn-action" (click)="go_connect()">Connect a repo</button></div>
+  } @else {
+    <div class="scans-list">
+      @for (scan of recent_scans; track scan.id) {
+        <div class="scan-row" (click)="open_scan(scan.id)" (keydown.enter)="open_scan(scan.id)" tabindex="0" role="button">
+          <div class="scan-row__repo">{{ scan.repo }} <span class="scan-row__pr">#{{ scan.pr_number }}</span></div>
+          <div class="scan-row__meta">{{ scan.time_ago }} · {{ scan.duration }}</div>
+          <span class="pill pill--{{ scan.status }}">
+            {{ scan.status === 'fail' ? '● ' + scan.count + ' ' + scan.severity.toUpperCase() : scan.status === 'pass' ? '✓ PASSED' : scan.status.toUpperCase() }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Activity -->
+  @if (activities.length > 0) {
+    <div class="section-title" style="margin-top:24px">Recent Activity</div>
+    <div class="card activity-list">
+      @for (act of activities; track act.id) {
+        <div class="activity-item">
+          <span class="activity-dot activity-dot--{{ act.type }}"></span>
+          <span class="activity-msg">{{ act.message }}</span>
+          <span class="activity-time">{{ act.time_ago }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>

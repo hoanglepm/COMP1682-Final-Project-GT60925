@@ -1,0 +1,41 @@
+<div class="page-container">
+  <div style="margin-bottom:24px">
+    <h1 class="page-title">Queue Monitor</h1>
+    <p class="page-subtitle">View all PR analysis jobs and click to inspect results</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn-action" (click)="refresh()" [disabled]="loading">{{ loading ? 'Loading...' : 'Refresh' }}</button>
+    <button class="btn-action" (click)="clear()">Clear</button>
+  </div>
+
+  @if (error) { <div class="error-banner" style="margin-top:16px">{{ error }}</div> }
+
+  @if (jobs.length === 0 && !loading) {
+    <div class="card empty-state" style="margin-top:16px">No jobs in queue.</div>
+  }
+
+  <div class="jobs-list">
+    @for (job of jobs; track job.id) {
+      <div class="job-card" (click)="open_job(job.id)" (keydown.enter)="open_job(job.id)" tabindex="0" role="button">
+        <div class="job-card__row">
+          <span class="job-card__id">{{ job.id }}</span>
+          <span class="pill pill--{{ status_class(job.status) }}">{{ job.status }}</span>
+        </div>
+        @if (job.owner || job.repo) {
+          <div class="job-card__repo">{{ job.owner }}/{{ job.repo }} · PR #{{ job.pr_number }}</div>
+        }
+        @if (job.result) {
+          <div class="job-card__result">
+            <span>Findings: <strong>{{ job.result.count }}</strong></span>
+            <span class="pill pill--{{ job.result.should_fail ? 'fail' : 'pass' }}">{{ job.result.should_fail ? 'FAIL' : 'PASS' }}</span>
+          </div>
+        }
+        @if (job.error) { <div class="job-card__error">{{ job.error }}</div> }
+        @if (job.created_at) {
+          <div class="job-card__time">Created: {{ job.created_at | date:'medium' }}</div>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,259 @@
+// ─── Theme tokens (ported from React theme.ts) ──────────────────────────────
+:root {
+  --color-bg:       #06080f;
+  --color-bg1:      #0b0f1c;
+  --color-bg2:      #0e1321;
+  --color-surface:  #121826;
+  --color-surface2: #192035;
+  --color-surface3: #1e2840;
+
+  --color-border:  rgba(255,255,255,0.06);
+  --color-border2: rgba(255,255,255,0.10);
+
+  --color-blue:   #3b82f6;
+  --color-blue2:  #60a5fa;
+  --color-blue3:  #93c5fd;
+  --color-cyan:   #06b6d4;
+  --color-cyan2:  #22d3ee;
+
+  --color-red:    #ef4444;
+  --color-red2:   #f87171;
+  --color-amber:  #f59e0b;
+  --color-amber2: #fbbf24;
+  --color-green:  #10b981;
+  --color-green2: #34d399;
+  --color-purple: #8b5cf6;
+  --color-purple2:#a78bfa;
+
+  --color-text:   #f1f5f9;
+  --color-text2:  #94a3b8;
+  --color-text3:  #475569;
+
+  --font-ui:   'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-sm:   8px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-full: 100px;
+
+  // Severity colours
+  --severity-critical-color:  #ef4444;
+  --severity-critical-bg:     rgba(239,68,68,0.12);
+  --severity-critical-border: rgba(239,68,68,0.25);
+  --severity-high-color:      #fb923c;
+  --severity-high-bg:         rgba(249,115,22,0.12);
+  --severity-high-border:     rgba(249,115,22,0.25);
+  --severity-medium-color:    #fbbf24;
+  --severity-medium-bg:       rgba(245,158,11,0.12);
+  --severity-medium-border:   rgba(245,158,11,0.25);
+  --severity-low-color:       #34d399;
+  --severity-low-bg:          rgba(16,185,129,0.12);
+  --severity-low-border:      rgba(16,185,129,0.25);
+
+  // Status colours
+  --status-pass-color:    #34d399;
+  --status-pass-bg:       rgba(16,185,129,0.12);
+  --status-pass-border:   rgba(16,185,129,0.25);
+  --status-fail-color:    #f87171;
+  --status-fail-bg:       rgba(239,68,68,0.12);
+  --status-fail-border:   rgba(239,68,68,0.25);
+  --status-running-color: #60a5fa;
+  --status-running-bg:    rgba(59,130,246,0.12);
+  --status-running-border:rgba(59,130,246,0.25);
+}
+
+// ─── Reset & base ───────────────────────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font-ui);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+// ─── Angular Material dark theme override ───────────────────────────────────
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$dark-primary: mat.define-palette(mat.$blue-palette, 400, 200, 700);
+$dark-accent:  mat.define-palette(mat.$cyan-palette, 400);
+$dark-warn:    mat.define-palette(mat.$red-palette, 400);
+
+$dark-theme: mat.define-dark-theme((
+  color: (
+    primary: $dark-primary,
+    accent:  $dark-accent,
+    warn:    $dark-warn,
+  ),
+  typography: mat.define-typography-config(
+    $font-family: 'Syne, sans-serif',
+  ),
+  density: 0,
+));
+
+@include mat.all-component-themes($dark-theme);
+
+// Override Material surface colours to match our dark theme
+.mat-mdc-card,
+.mdc-card {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+.mat-toolbar {
+  background: rgba(6,8,15,0.95) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+}
+
+.mat-mdc-tab-body-wrapper { background: transparent; }
+
+.mat-expansion-panel {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  margin-bottom: 8px !important;
+}
+
+.mat-expansion-panel-header {
+  font-family: var(--font-ui) !important;
+}
+
+// ─── Shared utility classes ──────────────────────────────────────────────────
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border: 1px solid;
+  white-space: nowrap;
+
+  &--pass    { background: var(--status-pass-bg);     color: var(--status-pass-color);    border-color: var(--status-pass-border); }
+  &--fail    { background: var(--status-fail-bg);     color: var(--status-fail-color);    border-color: var(--status-fail-border); }
+  &--running { background: var(--status-running-bg);  color: var(--status-running-color); border-color: var(--status-running-border); }
+  &--queued,
+  &--skipped { background: var(--color-surface2);     color: var(--color-text2);          border-color: var(--color-border2); }
+
+  &--critical { background: var(--severity-critical-bg); color: var(--severity-critical-color); border-color: var(--severity-critical-border); }
+  &--high     { background: var(--severity-high-bg);     color: var(--severity-high-color);     border-color: var(--severity-high-border); }
+  &--medium   { background: var(--severity-medium-bg);   color: var(--severity-medium-color);   border-color: var(--severity-medium-border); }
+  &--low      { background: var(--severity-low-bg);      color: var(--severity-low-color);      border-color: var(--severity-low-border); }
+}
+
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--color-text);
+}
+
+.diff-add { background: rgba(16,185,129,0.12); color: #c9f5db; }
+.diff-del { background: rgba(239,68,68,0.12);  color: #ffd1d1; }
+.diff-ctx { background: rgba(0,0,0,0.10);       color: var(--color-text2); }
+
+.btn-action {
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border2);
+  background: var(--color-surface2);
+  color: var(--color-text2);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover { border-color: var(--color-blue); color: var(--color-blue2); background: rgba(59,130,246,0.1); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &--primary { background: var(--color-blue); color: #fff; border-color: var(--color-blue); &:hover { background: var(--color-blue2); border-color: var(--color-blue2); } }
+}
+
+.error-banner {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--status-fail-bg);
+  border: 1px solid var(--status-fail-border);
+  color: var(--status-fail-color);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.notice-banner {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--status-pass-bg);
+  border: 1px solid var(--status-pass-border);
+  color: var(--status-pass-color);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.page-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--color-bg);
+}
+
+.page-title {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--color-text);
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.page-subtitle {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--color-text2);
+  margin: 3px 0 0;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+// ─── Mat table dark override ─────────────────────────────────────────────────
+.mat-mdc-table {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.mat-mdc-header-row { background: var(--color-surface2) !important; }
+.mat-mdc-row { border-bottom-color: var(--color-border) !important; cursor: pointer; &:hover { background: var(--color-surface2) !important; } }
+.mat-mdc-header-cell, .mat-mdc-cell { color: var(--color-text2) !important; font-family: var(--font-ui) !important; font-size: 13px !important; border-bottom-color: var(--color-border) !important; }
+.mat-mdc-header-cell { font-weight: 600 !important; color: var(--color-text3) !important; font-size: 11px !important; text-transform: uppercase; letter-spacing: 0.5px; }
+
+// ─── Mat form field dark override ───────────────────────────────────────────
+.mat-mdc-form-field {
+  .mdc-text-field { background: var(--color-surface2) !important; border-radius: var(--radius-sm) !important; }
+  .mdc-text-field--outlined .mdc-notched-outline__leading,
+  .mdc-text-field--outlined .mdc-notched-outline__notch,
+  .mdc-text-field--outlined .mdc-notched-outline__trailing {
+    border-color: var(--color-border2) !important;
+  }
+  input, textarea { color: var(--color-text) !important; font-family: var(--font-ui) !important; }
+  .mat-mdc-floating-label { color: var(--color-text3) !important; }
+}

@@ -1,0 +1,50 @@
+version: '3.9'
+
+# Local development stack.
+# Azure AD auth is bypassed via SKIP_AUTH=true.
+# Do NOT use this file in production.
+
+services:
+  api:
+    build:
+      context: ./backend-csharp
+      dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      SKIP_AUTH: "true"
+      FRONTEND_URL: "http://localhost:4200"
+      GITHUB_WEBHOOK_SECRET: local_dev_secret
+      ENCRYPTION_KEY: G9jYWxkZXZrZXlsb2NhbGRldmtleWxvY2Fs
+      OPENAI_API_KEY:       OPENAI_BASE_URL: https://api.openai.com/v1
+      LLM_PROVIDER: 
+one
+      JOBS_DB_PATH: /home/data/jobs.db
+      REPOS_DB_PATH: /home/data/repos.db
+      RAG_DB_PATH: /home/data/rag.db
+      RAG_ENABLED: alse
+    volumes:
+      - api-data:/home/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm start -- --host 0.0.0.0 --disable-host-check"
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend-angular:/app
+      - frontend-modules:/app/node_modules
+    depends_on:
+      - api
+
+volumes:
+  api-data:
+  frontend-modules:

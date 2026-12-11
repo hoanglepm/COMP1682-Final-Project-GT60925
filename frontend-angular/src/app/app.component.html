@@ -1,0 +1,52 @@
+<div class="shell">
+  <!-- Top nav -->
+  <mat-toolbar class="topnav">
+    <div class="topnav__brand">
+      <div class="topnav__logo">🔒</div>
+      <span class="topnav__name">Secure<span class="topnav__name--accent">PR</span></span>
+    </div>
+
+    <div class="topnav__divider"></div>
+
+    <nav class="topnav__links">
+      @for (item of nav_items; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="topnav__link--active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          class="topnav__link"
+        >{{ item.label }}</a>
+      }
+    </nav>
+
+    <app-login />
+
+    <div class="topnav__status">
+      <div class="topnav__dot"></div>
+      All systems normal
+    </div>
+  </mat-toolbar>
+
+  <div class="body">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar__section-label">Overview</div>
+      @for (item of nav_items; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="sidebar__link--active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          class="sidebar__link"
+        >
+          <span class="sidebar__icon">{{ item.icon }}</span>
+          {{ item.label }}
+        </a>
+      }
+    </aside>
+
+    <!-- Page content -->
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,87 @@
+<div class="page-container">
+  <div style="margin-bottom:24px">
+    <h1 class="page-title">RAG Manager</h1>
+    <p class="page-subtitle">Manage the knowledge base used for AI-powered security analysis</p>
+  </div>
+
+  @if (stats) {
+    <div class="stats-row">
+      <div class="stat-chip">{{ stats.total_sources }} sources</div>
+      <div class="stat-chip">{{ stats.total_chunks }} chunks</div>
+      <div class="stat-chip">{{ (stats.db_size_bytes / 1024).toFixed(1) }} KB</div>
+    </div>
+  }
+
+  <mat-tab-group animationDuration="0ms" (selectedTabChange)="$event.index === 2 && load_sources()">
+    <!-- Upload tab -->
+    <mat-tab label="Upload Documents">
+      <div class="tab-content">
+        <div
+          class="drop-zone"
+          [class.drop-zone--active]="drag_active"
+          (dragenter)="on_drag(true)"
+          (dragleave)="on_drag(false)"
+          (dragover)="$event.preventDefault()"
+          (drop)="on_drop($event)"
+        >
+          <div class="drop-zone__icon">📄</div>
+          <div class="drop-zone__text">Drag & drop PDF files here</div>
+          <div class="drop-zone__sub">or</div>
+          <label class="btn-action" style="cursor:pointer">
+            Choose Files
+            <input type="file" multiple accept=".pdf,.txt" style="display:none" (change)="on_file_input($event)">
+          </label>
+        </div>
+        @if (uploading)       { <div class="notice-banner">Uploading...</div> }
+        @if (upload_result)   { <div class="notice-banner">{{ upload_result }}</div> }
+        @if (upload_error)    { <div class="error-banner">{{ upload_error }}</div> }
+      </div>
+    </mat-tab>
+
+    <!-- Ask tab -->
+    <mat-tab label="Ask a Question">
+      <div class="tab-content">
+        <div class="ask-row">
+          <input class="ask-input" [(ngModel)]="question" placeholder="Ask anything about your security policies..." (keydown.enter)="ask()" />
+          <button class="btn-action btn-action--primary" (click)="ask()" [disabled]="asking || !question.trim()">{{ asking ? 'Thinking...' : 'Ask' }}</button>
+        </div>
+        @if (ask_error) { <div class="error-banner">{{ ask_error }}</div> }
+        @if (ask_result) {
+          <div class="answer-card">
+            <div class="answer-card__label">Answer {{ ask_result.llm_used ? '(LLM)' : '(retrieval)' }}</div>
+            <div class="answer-card__text">{{ ask_result.answer }}</div>
+            @if (ask_result.sources.length > 0) {
+              <div class="answer-sources">
+                <div class="answer-sources__label">Sources:</div>
+                @for (src of ask_result.sources; track src.source) {
+                  <div class="answer-source">
+                    <span class="answer-source__name">{{ src.source }}</span>
+                    <span class="answer-source__score">{{ (src.score * 100).toFixed(0) }}%</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- Sources tab -->
+    <mat-tab label="Sources">
+      <div class="tab-content">
+        @if (loading_sources) { <div style="color:var(--color-text2)">Loading sources...</div> }
+        @else if (sources_error) { <div class="error-banner">{{ sources_error }}</div> }
+        @else if (sources.length === 0) { <div class="card empty-state">No sources ingested yet.</div> }
+        @else {
+          @for (src of sources; track src.source) {
+            <div class="source-row">
+              <div class="source-row__name">{{ src.source }}</div>
+              <div class="source-row__meta">{{ src.chunk_count }} chunks · {{ src.created_at | date:'mediumDate' }}</div>
+              <button class="btn-action btn-action--danger" (click)="delete_source(src.source)">Delete</button>
+            </div>
+          }
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

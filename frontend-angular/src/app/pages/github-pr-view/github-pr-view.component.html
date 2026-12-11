@@ -1,0 +1,49 @@
+<div class="page-container">
+  @if (loading) { <div style="color:var(--color-text2);padding:40px">Loading PR diff...</div> }
+  @else if (error) { <div class="error-banner">{{ error }}</div> }
+  @else {
+    <div class="pr-header">
+      <div>
+        <h1 class="page-title">PR Diff View</h1>
+        <div class="pr-header__meta">
+          <span class="diff-stat diff-stat--add">+{{ total_additions() }}</span>
+          <span class="diff-stat diff-stat--del">-{{ total_deletions() }}</span>
+          <span style="color:var(--color-text3)">{{ diff_files.length }} file(s)</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-action" (click)="go_results()">Result Viewer</button>
+        <button class="btn-action" (click)="go_back()">← Back</button>
+      </div>
+    </div>
+
+    @for (file of diff_files; track file.filename) {
+      <div class="diff-file">
+        <div class="diff-file__header">
+          <span class="diff-file__name">{{ file.filename }}</span>
+          <span class="diff-stat diff-stat--add">+{{ file.additions }}</span>
+          <span class="diff-stat diff-stat--del">-{{ file.deletions }}</span>
+        </div>
+        <div class="diff-body">
+          @for (line of file.lines; track $index) {
+            <div class="diff-line diff-line--{{ line.type }}">
+              <span class="diff-ln">{{ line.type === 'del' ? (line.old_num ?? '') : (line.new_num ?? '') }}</span>
+              <span class="diff-prefix">{{ line.type === 'add' ? '+' : line.type === 'del' ? '-' : ' ' }}</span>
+              <span class="diff-content">{{ line.content }}</span>
+            </div>
+            @if (line.has_comment && line.comment_text) {
+              <div class="diff-annotation diff-annotation--{{ line.comment_severity }}">
+                <span class="pill pill--{{ line.comment_severity }}">{{ line.comment_severity?.toUpperCase() }}</span>
+                {{ line.comment_text }}
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+
+    @if (diff_files.length === 0) {
+      <div class="card empty-state">No diff data available. No vulnerable code or safe fixes found in findings.</div>
+    }
+  }
+</div>

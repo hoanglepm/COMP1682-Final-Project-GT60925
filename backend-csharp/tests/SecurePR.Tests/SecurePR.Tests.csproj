@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SecurePR.Core\SecurePR.Core.csproj" />
+    <ProjectReference Include="..\..\src\SecurePR.Infrastructure\SecurePR.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\SecurePR.Application\SecurePR.Application.csproj" />
+  </ItemGroup>
+</Project>

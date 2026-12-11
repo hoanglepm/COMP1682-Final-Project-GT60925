@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Ignore NuGet source failures — use only local cache -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>
