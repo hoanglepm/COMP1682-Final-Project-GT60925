@@ -274,8 +274,8 @@ MIT.
 
 ## Support
 
-- Email: hoang.lephanminh@vn.bosch.com | trong.lecongnguyen@vn.bosch.com | huong.nguyenthi@vn.bosch.com
-- Issues: [GitHub Issues](https://github.com/YOUR_ORG/securepr-ai-repo/issues)
+- Email: hoanglepm@gmail.com
+- Issues: [GitHub Issues](https://github.com/YOUR_ORG/COMP1682-Final-Project-GT60925/issues)
 
 ---
 
