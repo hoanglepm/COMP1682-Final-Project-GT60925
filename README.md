@@ -1,55 +1,73 @@
 # SecurePR AI - Shift Left Security. Detect Early. Ship Secure.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js 20+](https://img.shields.io/badge/node.js-20+-green.svg)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/typescript-5.0+-blue.svg)](https://www.typescriptlang.org/)
+[![.NET 9](https://img.shields.io/badge/.NET-9.0-purple.svg)](https://dotnet.microsoft.com/)
+[![Angular 18](https://img.shields.io/badge/Angular-18-red.svg)](https://angular.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.4+-blue.svg)](https://www.typescriptlang.org/)
 
 AI-powered pull request security review system that detects vulnerabilities, insecure coding patterns, and misconfigurations **before code is merged**.
 
-## 🚀 Features
+## Features
 
-- **🔍 Automated Security Analysis**: Detects SQLi, XSS, SSRF, IDOR, hardcoded secrets, broken auth
-- **💬 Inline PR Comments**: Contextual feedback directly on vulnerable code lines
-- **📊 Severity Classification**: CRITICAL, HIGH, MEDIUM, LOW with OWASP Top 10 mapping
-- **🧠 RAG-Enhanced**: Knowledge base retrieval for context-aware analysis
-- **⚡ Real-time Processing**: Webhook-triggered instant analysis
-- **🎯 Merge Gating**: Configurable severity thresholds to block risky PRs
-- **📈 Dashboard UI**: Monitor queue, view results, manage RAG knowledge base
+- **Automated Security Analysis**: Detects SQLi, XSS, SSRF, IDOR, hardcoded secrets, broken auth
+- **Inline PR Comments**: Contextual feedback directly on vulnerable code lines
+- **Severity Classification**: CRITICAL, HIGH, MEDIUM, LOW with OWASP Top 10 mapping
+- **RAG-Enhanced**: Knowledge base retrieval for context-aware analysis
+- **Real-time Processing**: Webhook-triggered instant analysis
+- **Merge Gating**: Configurable severity thresholds to block risky PRs
+- **Dashboard UI**: Monitor queue, view results, manage RAG knowledge base
+- **Azure AD Auth**: Secured with Microsoft Identity Web (MSAL)
 
-## 📋 Table of Contents
+## Table of Contents
 
 - [Architecture](#architecture)
 - [Quick Start](#quick-start)
-- [Installation](#installation)
 - [Configuration](#configuration)
 - [Deployment](#deployment)
 - [Team Collaboration](#team-collaboration)
 - [Contributing](#contributing)
 - [License](#license)
 
-## 🏗️ Architecture
+## Architecture
 
 ```
-GitHub PR → Webhook → API → Queue → Security Analysis → LLM Review → PR Comments
-                                ↓
-                           RAG Retrieval (Knowledge Base)
+GitHub PR → Webhook → ASP.NET Core API → Queue → Security Analysis → LLM Review → PR Comments
+                                              ↓
+                                       RAG Retrieval (SQLite)
 ```
 
 **Components**:
-- **Backend**: Express.js + TypeScript (Node.js) - Webhook ingestion, analysis pipeline, LLM orchestration
-- **Frontend**: React + TypeScript - Dashboard for monitoring and management
-- **LLM**: Azure OpenAI / OpenAI GPT-4 - Contextual security analysis
-- **RAG Store**: SQLite (better-sqlite3) - RAG knowledge base for security patterns
-- **Queue**: In-process or Azure Service Bus - Job processing
+- **Backend**: ASP.NET Core 9 (C#) — Clean Architecture with `Core`, `Application`, `Infrastructure`, `Api` layers
+- **Frontend**: Angular 18 + Angular Material — Dashboard for monitoring and management
+- **Auth**: Azure AD via Microsoft Identity Web (MSAL); `SKIP_AUTH=true` bypasses auth in local dev
+- **LLM**: OpenAI-compatible endpoint (Azure OpenAI or OpenAI GPT-4)
+- **RAG Store**: SQLite (`rag.db`) — knowledge base for security patterns
+- **Job/Repo Store**: SQLite (`jobs.db`, `repos.db`)
+- **Queue**: In-process (`InProcQueue`) or Azure Service Bus
 - **VCS**: GitHub integration (GitLab/Azure DevOps ready via adapter pattern)
 
-## ⚡ Quick Start
+### Backend Project Structure
+
+```
+backend-csharp/
+  SecurePR.sln
+  src/
+    SecurePR.Core/            # Domain models, interfaces
+    SecurePR.Application/     # Pipeline stages, services, queue
+    SecurePR.Infrastructure/  # GitHub, OpenAI, SQLite, RAG implementations
+    SecurePR.Api/             # ASP.NET Core entry point, controllers, middleware
+  tests/
+    SecurePR.Tests/           # xUnit test project
+```
+
+## Quick Start
 
 ### Prerequisites
 
-- Node.js 20+
-- npm 10+
-- Azure OpenAI API key (or OpenAI key)
+- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [Node.js 20+](https://nodejs.org/) and npm 10+
+- [Angular CLI 18](https://angular.dev/tools/cli): `npm install -g @angular/cli@18`
+- OpenAI-compatible API key (OpenAI or Azure OpenAI)
 - GitHub Personal Access Token
 
 ### 1. Clone Repository
@@ -62,84 +80,39 @@ cd securepr-ai-repo
 ### 2. Backend Setup
 
 ```bash
-cd backend
-npm install
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your API keys
+cd backend-csharp
+dotnet restore SecurePR.sln
 ```
+
+Configure environment (copy `appsettings.Development.json` values or use environment variables — see [Configuration](#configuration)).
 
 ### 3. Frontend Setup
 
 ```bash
-cd frontend
+cd frontend-angular
 npm install
 ```
 
 ### 4. Run Application
 
-**Backend**:
+**Backend** (port 5000, auth bypassed for local dev):
 ```bash
-cd backend
+cd backend-csharp
+SKIP_AUTH=true dotnet run --project src/SecurePR.Api
+```
+
+**Frontend** (port 4200):
+```bash
+cd frontend-angular
 npm run dev
 ```
 
-**Frontend**:
-```bash
-cd frontend
-npm run dev
-```
+Access UI at: `http://localhost:4200`  
+API base: `http://localhost:5000`
 
-Access UI at: `http://localhost:5173`
-
-## 🔧 Configuration
-
-### Environment Variables
-
-Create `.env` in `backend/` directory:
+### 5. Run with Docker Compose
 
 ```bash
-# LLM (OpenAI-compatible endpoint; set OPENAI_BASE_URL for Azure/self-hosted)
-LLM_PROVIDER=openai
-OPENAI_API_KEY=your-key
-OPENAI_MODEL=gpt-4o
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
-
-# GitHub (no global token — each repo supplies its own on Connect Repository)
-GITHUB_ALLOWED_HOSTS=github.com
-SECUREPR_INGEST_SECRET=change_me_to_random_string
-
-# Optional
-RAG_ENABLED=true
-MERGE_GATE_MIN_SEVERITY=HIGH
-MAX_INLINE_COMMENTS=12
-```
-
-See `backend/.env.example` for all options.
-
-## 🚀 Deployment
-
-### Azure Deployment
-
-See [docs/DEPLOYMENT_AZURE.md](docs/DEPLOYMENT_AZURE.md) for:
-- Azure Container Apps setup
-- Azure Service Bus integration
-- Azure OpenAI configuration
-- CI/CD with GitHub Actions
-
-### AWS Deployment
-
-See [docs/DEPLOYMENT_AWS.md](docs/DEPLOYMENT_AWS.md) for:
-- ECS Fargate setup
-- SQS integration
-- Bedrock/OpenAI configuration
-- CI/CD with GitHub Actions
-
-### Docker Deployment
-
-```bash
-# Build and run
 docker-compose up -d
 
 # View logs
@@ -149,9 +122,116 @@ docker-compose logs -f
 docker-compose down
 ```
 
-## 👥 Team Collaboration
+Services:
+| Service | Host Port | Description |
+|---------|-----------|-------------|
+| `api` | `5000` | ASP.NET Core backend (maps to container `8080`) |
+| `frontend` | `4200` | Angular dev server |
 
-### For Team Members
+## Configuration
+
+### Backend — `appsettings.json` / Environment Variables
+
+Configuration lives in `backend-csharp/src/SecurePR.Api/appsettings.json`. Environment variables with uppercase property names override file values at runtime.
+
+```jsonc
+{
+  "AzureAd": {
+    "Instance": "https://login.microsoftonline.com/",
+    "TenantId": "YOUR_TENANT_ID",
+    "ClientId": "YOUR_CLIENT_ID",
+    "ClientSecret": "YOUR_CLIENT_SECRET",
+    "Audience": "api://YOUR_CLIENT_ID"
+  },
+  "SecurePR": {
+    "SecurePrIngestSecret": "change_me",
+    "GitHubAllowedHosts": ["github.com"],
+    "QueueProvider": "inproc",
+    "LlmProvider": "openai",
+    "RagEnabled": false,
+    "RagDbPath": "rag.db",
+    "ReposDbPath": "repos.db",
+    "JobsDbPath": "jobs.db",
+    "MaxInlineComments": 12,
+    "MergeGateMinSeverity": "HIGH",
+    "TokenEncryptionKey": "change_me",
+    "StatusReportingEnabled": true,
+    "StatusReportingMode": "check_run"
+  }
+}
+```
+
+Key environment variables:
+
+| Variable | Description |
+|----------|-------------|
+| `SKIP_AUTH` | Set `true` to bypass Azure AD (local dev only) |
+| `FRONTEND_URL` | CORS origin for the Angular app (default: `http://localhost:4200`) |
+| `OPENAI_API_KEY` | OpenAI or Azure OpenAI key |
+| `OPENAI_BASE_URL` | Base URL for OpenAI-compatible endpoint |
+| `LLM_PROVIDER` | `openai` or `none` |
+| `GITHUB_WEBHOOK_SECRET` | Secret for validating GitHub webhook payloads |
+| `ENCRYPTION_KEY` | Base64 key for encrypting stored GitHub tokens |
+| `RAG_ENABLED` | `true` to enable RAG-enhanced analysis |
+| `JOBS_DB_PATH` | Path to `jobs.db` SQLite file |
+| `REPOS_DB_PATH` | Path to `repos.db` SQLite file |
+| `RAG_DB_PATH` | Path to `rag.db` SQLite file |
+
+### Frontend — Azure AD (MSAL)
+
+MSAL configuration is in `frontend-angular/src/`. Update the Azure AD `clientId`, `tenantId`, and API scope to match your app registration.
+
+See [azure/AAD_SETUP.md](azure/AAD_SETUP.md) for full Azure AD app registration instructions.
+
+## Deployment
+
+### Azure Deployment
+
+See [azure/setup.sh](azure/setup.sh) / [azure/setup.ps1](azure/setup.ps1) for automated Azure resource provisioning including:
+- Azure Container Apps for the API
+- Azure Static Web Apps for the Angular frontend
+- Azure AD app registration
+- Azure OpenAI configuration
+
+See [azure/AAD_SETUP.md](azure/AAD_SETUP.md) for Azure AD configuration details and [azure/FREE_TIER_LIMITS.md](azure/FREE_TIER_LIMITS.md) for free-tier resource constraints.
+
+### Docker Deployment
+
+```bash
+# Build and run all services
+docker-compose up -d --build
+
+# View logs
+docker-compose logs -f api
+docker-compose logs -f frontend
+
+# Stop and remove
+docker-compose down
+```
+
+The backend Dockerfile uses a multi-stage build: .NET 9 SDK for build, `aspnet:9.0-slim` for runtime. Runs as a non-root user.
+
+## Running Tests
+
+**Backend** (xUnit):
+```bash
+cd backend-csharp
+dotnet test SecurePR.sln
+```
+
+**Frontend** (Karma + Jasmine):
+```bash
+cd frontend-angular
+npm test
+```
+
+**Frontend lint**:
+```bash
+cd frontend-angular
+npm run lint
+```
+
+## Team Collaboration
 
 1. **Fork & Clone**:
    ```bash
@@ -165,16 +245,16 @@ docker-compose down
    git checkout -b feature/your-feature-name
    ```
 
-3. **Make Changes & Test**:
+3. **Make Changes & Verify**:
    ```bash
-   # Backend type check
-   cd backend && npm run typecheck
+   # Backend build check
+   cd backend-csharp && dotnet build SecurePR.sln
 
-   # Frontend tests
-   cd frontend && npm test
+   # Backend tests
+   cd backend-csharp && dotnet test SecurePR.sln
 
-   # Type checking
-   cd frontend && npm run type-check
+   # Frontend lint + tests
+   cd frontend-angular && npm run lint && npm test
    ```
 
 4. **Submit PR**:
@@ -184,53 +264,19 @@ docker-compose down
    git push origin feature/your-feature-name
    ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
+## Contributing
 
-## 📚 Documentation
+We welcome contributions! Please follow the standard fork-and-PR workflow above.
 
-- [Review Flow & Architecture](docs/FLOW.md)
-- [Webhook Setup](docs/WEBHOOK_GUIDE.md)
-- [RAG Knowledge Base](docs/RAG_SETUP.md)
-- [GitHub Token Scopes](docs/GITHUB_TOKEN_SCOPES.md)
-- [Check Run vs Commit Status](docs/CHECK_RUN_STATUS.md)
-- [Project Memory (decision log)](docs/PROJECT_MEMORY.md)
+## License
 
-## 🤝 Contributing
+MIT.
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+## Support
 
-### Development Setup
-
-```bash
-# Install dependencies
-cd backend && npm install
-cd frontend && npm install
-
-# Run in development
-cd backend && npm run dev       # Backend (port 8000)
-cd frontend && npm run dev      # Frontend (port 5173)
-
-# Type checking
-cd backend && npm run typecheck
-```
-
-## 📄 License
-
-MIT. No `LICENSE` file has been added to the repo yet.
-
-## 🙏 Acknowledgments
-
-- OWASP Top 10 for security categorization
-- GitHub for VCS integration patterns
-- Azure OpenAI for LLM capabilities
-
-## 📞 Support
-
-- 📧 Email: hoang.lephanminh@vn.bosch.com | trong.lecongnguyen@vn.bosch.com | huong.nguyenthi@vn.bosch.com
-- 💬 Slack: #securepr-ai
-- 🐛 Issues: [GitHub Issues](https://github.com/YOUR_ORG/securepr-ai-repo/issues)
-- https://zvjl3rvl-5173.asse.devtunnels.ms
+- Email: hoang.lephanminh@vn.bosch.com | trong.lecongnguyen@vn.bosch.com | huong.nguyenthi@vn.bosch.com
+- Issues: [GitHub Issues](https://github.com/YOUR_ORG/securepr-ai-repo/issues)
 
 ---
 
-**Built with ❤️ for secure software development**
+**Built with for secure software development**
